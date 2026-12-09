@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 data class WebGpuPagedSettings(
     val page: Page,
     val spread: Spread,
+    val zoomLoupe: Boolean,
     val common: WebGpuSettings,
 ) {
 

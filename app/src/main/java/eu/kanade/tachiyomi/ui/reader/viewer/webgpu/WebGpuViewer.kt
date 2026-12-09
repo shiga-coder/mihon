@@ -88,6 +88,9 @@ private const val STREAM_BATCH_MS = 33L
 
 private const val RETUNE_DELAY_MS = 150L
 
+/** How far past its home scale a page counts as zoomed in, so a turn in progress doesn't hide the seam. */
+private const val SEAM_ZOOM_TOLERANCE = 1.05f
+
 open class WebGpuViewer(
     val activity: ReaderActivity,
     val isReversed: Boolean,
@@ -825,7 +828,8 @@ open class WebGpuViewer(
             }
 
             onLongTap = { _ ->
-                if (activity.viewModel.state.value.menuVisible || general.longTapEnabled) {
+                val loupeInstead = !isContinuous && webgpuPaged.zoomLoupe
+                if (!loupeInstead && (activity.viewModel.state.value.menuVisible || general.longTapEnabled)) {
                     (currentPage as? ViewerReaderPage)?.let { activity.onPageLongTap(it.page) }
                 }
             }
@@ -1077,9 +1081,10 @@ open class WebGpuViewer(
 
     @Composable
     override fun Content(modifier: Modifier) {
-        val spread = settingsViewModel.webgpuPaged.collectAsState().value.spread
-        val touch = remember { SpreadSeamTouch() }
-        Box(modifier = modifier.trackSeamTouch(touch)) {
+        val pagedSettings = settingsViewModel.webgpuPaged.collectAsState().value
+        val spread = pagedSettings.spread
+        val loupe = remember { LoupeState() }
+        Box(modifier = modifier.trackLoupe(loupe, pagedSettings.zoomLoupe)) {
             ImageViewer(
                 modifier = Modifier
                     .fillMaxSize()
@@ -1087,23 +1092,21 @@ open class WebGpuViewer(
                 state = viewerState,
             )
             if (spread.divider || spread.shadow) {
-                SpreadSeam(
-                    settings = spread,
-                    touch = touch,
-                    isSeamShown = ::isSeamShown,
-                    pageToken = { currentPage },
-                )
+                SpreadSeam(settings = spread, isSeamShown = ::isSeamShown)
+            }
+            if (pagedSettings.zoomLoupe) {
+                Loupe(state = loupe, window = activity.window)
             }
         }
     }
 
-    /** Two pages side by side and not zoomed, so the seam is in the middle of the viewer. */
+    /** Two pages side by side and not zoomed in, so the seam is in the middle of the viewer. */
     private fun isSeamShown(): Boolean {
         val page = currentPage as? ViewerReaderPage ?: return false
         if (!isDualPageMode() || page.spreadPosition == SpreadPosition.SINGLE) return false
 
         val image = viewerState.getPage(0) ?: return false
-        return image.scale.closeTo(image.homeScale)
+        return image.scale <= image.homeScale * SEAM_ZOOM_TOLERANCE
     }
 
     // A step of the library's own pinch, which is private: the page moves by the focus' offset from the screen's

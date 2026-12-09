@@ -553,6 +553,7 @@
     <string name="dual_page_view_wide">When wide</string>
     <string name="pref_dual_page_divider">Line between pages</string>
     <string name="pref_dual_page_shadow">Shadow between pages</string>
+    <string name="pref_zoom_loupe">Magnifier on long press</string>
     <string name="action_dual_page_shift">Shift dual pages by one page</string>
     <string name="pref_continuous_minwidth">Min width</string>
     <string name="pref_continuous_gap">Gap</string>

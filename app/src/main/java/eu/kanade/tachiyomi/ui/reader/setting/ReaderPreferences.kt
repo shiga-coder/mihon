@@ -157,6 +157,8 @@ class ReaderPreferences(
 
     val dualPageShift: Preference<Boolean> = preferenceStore.getBoolean("pref_dual_page_shift", false)
 
+    val zoomLoupe: Preference<Boolean> = preferenceStore.getBoolean("pref_zoom_loupe", false)
+
     val dualPageDivider: Preference<Boolean> = preferenceStore.getBoolean("pref_dual_page_divider", false)
 
     val dualPageShadow: Preference<Boolean> = preferenceStore.getBoolean("pref_dual_page_shadow", false)

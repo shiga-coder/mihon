@@ -217,6 +217,7 @@ class ReaderSettingsViewModel(
         preferences.holdUntilFinal,
         preferences.cropInsteadOfZoom,
         preferences.dualPageDivider,
+        preferences.zoomLoupe,
         preferences.dualPageShadow,
     ) {
         WebGpuPagedSettings(
@@ -229,6 +230,7 @@ class ReaderSettingsViewModel(
                 cutoutModeDual = cutoutModeDual.get(),
                 cropInsteadOfZoom = cropInsteadOfZoom.get(),
             ),
+            zoomLoupe = zoomLoupe.get(),
             spread = WebGpuPagedSettings.Spread(
                 divider = dualPageDivider.get(),
                 shadow = dualPageShadow.get(),

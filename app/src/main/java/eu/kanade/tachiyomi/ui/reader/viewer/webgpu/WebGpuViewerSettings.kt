@@ -230,6 +230,13 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
         pref = viewModel.preferences.disableDoubleTapGestures,
     )
 
+    if (isPaged) {
+        CheckboxItem(
+            label = stringResource(MR.strings.pref_zoom_loupe),
+            pref = viewModel.preferences.zoomLoupe,
+        )
+    }
+
     if (isSingle) {
         val cutoutMode by viewModel.preferences.cutoutMode.collectAsState()
         SettingsChipRow(MR.strings.pref_cutout_mode) {
