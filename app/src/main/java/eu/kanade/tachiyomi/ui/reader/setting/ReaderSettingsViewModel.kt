@@ -203,6 +203,7 @@ class ReaderSettingsViewModel(
      */
     val webgpuPaged = settings(
         preferences.dualPageView,
+        preferences.dualPageShift,
         preferences.transitionAnimation,
         preferences.transitionAnimationDual,
         preferences.cutoutMode,
@@ -215,15 +216,22 @@ class ReaderSettingsViewModel(
         preferences.fastRenderingOnly,
         preferences.holdUntilFinal,
         preferences.cropInsteadOfZoom,
+        preferences.dualPageDivider,
+        preferences.dualPageShadow,
     ) {
         WebGpuPagedSettings(
             page = WebGpuPagedSettings.Page(
                 dualPageView = dualPageView.get(),
+                dualPageShift = dualPageShift.get(),
                 transitionAnimation = transitionAnimation.get(),
                 transitionAnimationDual = transitionAnimationDual.get(),
                 cutoutMode = cutoutMode.get(),
                 cutoutModeDual = cutoutModeDual.get(),
                 cropInsteadOfZoom = cropInsteadOfZoom.get(),
+            ),
+            spread = WebGpuPagedSettings.Spread(
+                divider = dualPageDivider.get(),
+                shadow = dualPageShadow.get(),
             ),
             common = WebGpuSettings(
                 doubleTapGesturesDisabled = disableDoubleTapGestures.get(),
@@ -306,6 +314,27 @@ class ReaderSettingsViewModel(
     fun setReadingMode(readingMode: ReadingMode) = readerViewModel.setMangaReadingMode(readingMode)
 
     fun setOrientation(orientation: ReaderOrientation) = readerViewModel.setMangaOrientationType(orientation)
+
+    /**
+     * Switches between a single page and dual pages. "When wide" is kept for the way back, but a
+     * portrait screen can't show it, so the switch turns it into "Always" there.
+     */
+    fun toggleDualPageView(showsDual: Boolean, isWide: Boolean) {
+        val current = preferences.dualPageView.get()
+        if (showsDual) {
+            if (current != ReaderPreferences.DualPageView.NEVER) preferences.dualPageViewBeforeSingle.set(current)
+            preferences.dualPageView.set(ReaderPreferences.DualPageView.NEVER)
+            return
+        }
+
+        val previous = preferences.dualPageViewBeforeSingle.get()
+        val next = if (previous == ReaderPreferences.DualPageView.WIDE && !isWide) {
+            ReaderPreferences.DualPageView.ALWAYS
+        } else {
+            previous
+        }
+        preferences.dualPageView.set(next)
+    }
 
     /**
      * Whether a viewer must show its tap zones because the reader is new to the user, which it is only once.

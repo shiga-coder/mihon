@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -12,6 +14,9 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import mihon.icons.custommaterialsymbols.CustomMaterialSymbols
 import mihon.icons.custommaterialsymbols.rounded.CropOff
+import mihon.icons.custommaterialsymbols.rounded.DualPage
+import mihon.icons.custommaterialsymbols.rounded.DualPageShift
+import mihon.icons.custommaterialsymbols.rounded.SinglePage
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Crop
 import mihon.icons.materialsymbols.rounded.Settings
@@ -26,6 +31,10 @@ fun ReaderBottomBar(
     onClickOrientation: () -> Unit,
     cropEnabled: Boolean,
     onClickCropBorder: () -> Unit,
+    showsDualPage: Boolean?,
+    onClickDualPage: () -> Unit,
+    dualPageShifted: Boolean,
+    onClickDualPageShift: () -> Unit,
     onClickSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -54,6 +63,29 @@ fun ReaderBottomBar(
                 imageVector = if (cropEnabled) MaterialSymbols.Rounded.Crop else CustomMaterialSymbols.Rounded.CropOff,
                 contentDescription = stringResource(MR.strings.pref_crop_borders),
             )
+        }
+
+        if (showsDualPage != null) {
+            IconButton(onClick = onClickDualPage) {
+                Icon(
+                    imageVector = if (showsDualPage) {
+                        CustomMaterialSymbols.Rounded.DualPage
+                    } else {
+                        CustomMaterialSymbols.Rounded.SinglePage
+                    },
+                    contentDescription = stringResource(MR.strings.pref_dual_page_view),
+                )
+            }
+        }
+
+        if (showsDualPage == true) {
+            IconButton(onClick = onClickDualPageShift) {
+                Icon(
+                    imageVector = CustomMaterialSymbols.Rounded.DualPageShift,
+                    contentDescription = stringResource(MR.strings.action_dual_page_shift),
+                    tint = if (dualPageShifted) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                )
+            }
         }
 
         IconButton(onClick = onClickSettings) {

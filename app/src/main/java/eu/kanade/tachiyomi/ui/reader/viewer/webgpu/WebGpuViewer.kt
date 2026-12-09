@@ -3,7 +3,11 @@ package eu.kanade.tachiyomi.ui.reader.viewer.webgpu
 import android.content.Context
 import android.graphics.Rect
 import android.os.SystemClock
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import ca.mpreg.imagedecoder.ImageDecoder
@@ -696,8 +700,9 @@ open class WebGpuViewer(
      * that page broke. Defaults to 1 - page 0 is the cover, and pairs with nothing.
      */
     private fun spreadStartIndex(chapterId: Long?, index: Int): Int {
-        val lone = synchronized(lock) { loneIndices[chapterId]?.lower(index) } ?: return 1
-        return lone + 1
+        val shift = webgpuPaged.page.dualPageShift
+        val lone = synchronized(lock) { loneIndices[chapterId]?.lower(index) } ?: return if (shift) 0 else 1
+        return if (shift) lone + 2 else lone + 1
     }
 
     /** Registers whether [page] stands alone, for [spreadStartIndex]. Must hold [lock]. */
@@ -948,6 +953,9 @@ open class WebGpuViewer(
                     getPage(it.prevChapter, it.nextChapter)
                 }
 
+            // Shifting the pairs can leave the page on the second half of a spread.
+            currentPage = currentPage?.let(::getSpreadAnchor)
+
             currentPage?.let { preloadPages(it) }
         }
 
@@ -1069,7 +1077,33 @@ open class WebGpuViewer(
 
     @Composable
     override fun Content(modifier: Modifier) {
-        ImageViewer(modifier = modifier.mouseWheelInput(this), state = viewerState)
+        val spread = settingsViewModel.webgpuPaged.collectAsState().value.spread
+        val touch = remember { SpreadSeamTouch() }
+        Box(modifier = modifier.trackSeamTouch(touch)) {
+            ImageViewer(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .mouseWheelInput(this@WebGpuViewer),
+                state = viewerState,
+            )
+            if (spread.divider || spread.shadow) {
+                SpreadSeam(
+                    settings = spread,
+                    touch = touch,
+                    isSeamShown = ::isSeamShown,
+                    pageToken = { currentPage },
+                )
+            }
+        }
+    }
+
+    /** Two pages side by side and not zoomed, so the seam is in the middle of the viewer. */
+    private fun isSeamShown(): Boolean {
+        val page = currentPage as? ViewerReaderPage ?: return false
+        if (!isDualPageMode() || page.spreadPosition == SpreadPosition.SINGLE) return false
+
+        val image = viewerState.getPage(0) ?: return false
+        return image.scale.closeTo(image.homeScale)
     }
 
     // A step of the library's own pinch, which is private: the page moves by the focus' offset from the screen's

@@ -1,0 +1,7 @@
+<!--
+  Custom Material Symbols Rounded 'dual_page_shift'.
+  Drawn at the Material Symbols stroke weight.
+  Copyright (C) Google LLC
+  SPDX-License-Identifier: Apache-2.0
+-->
+<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M180 -840L360 -840Q440 -840 440 -760L440 -280Q440 -200 360 -200L180 -200Q100 -200 100 -280L100 -760Q100 -840 180 -840ZM180 -760L180 -280L360 -280L360 -760ZM600 -760L780 -760Q860 -760 860 -680L860 -200Q860 -120 780 -120L600 -120Q520 -120 520 -200L520 -680Q520 -760 600 -760ZM600 -680L600 -200L780 -200L780 -680Z"/></svg>

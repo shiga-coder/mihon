@@ -279,6 +279,16 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
                 )
             }
         }
+
+        CheckboxItem(
+            label = stringResource(MR.strings.pref_dual_page_divider),
+            pref = viewModel.preferences.dualPageDivider,
+        )
+
+        CheckboxItem(
+            label = stringResource(MR.strings.pref_dual_page_shadow),
+            pref = viewModel.preferences.dualPageShadow,
+        )
     }
 
     val context = LocalContext.current

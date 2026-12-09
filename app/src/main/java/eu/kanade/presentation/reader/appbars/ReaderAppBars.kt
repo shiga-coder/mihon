@@ -85,6 +85,10 @@ fun ReaderAppBars(
     onClickOrientation: () -> Unit,
     cropEnabled: Boolean,
     onClickCropBorder: () -> Unit,
+    showsDualPage: Boolean?,
+    onClickDualPage: () -> Unit,
+    dualPageShifted: Boolean,
+    onClickDualPageShift: () -> Unit,
     onClickSettings: () -> Unit,
 ) {
     val backgroundColor = MaterialTheme.colorScheme
@@ -220,6 +224,10 @@ fun ReaderAppBars(
                     onClickOrientation = onClickOrientation,
                     cropEnabled = cropEnabled,
                     onClickCropBorder = onClickCropBorder,
+                    showsDualPage = showsDualPage,
+                    onClickDualPage = onClickDualPage,
+                    dualPageShifted = dualPageShifted,
+                    onClickDualPageShift = onClickDualPageShift,
                     onClickSettings = onClickSettings,
                 )
             }

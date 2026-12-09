@@ -149,6 +149,18 @@ class ReaderPreferences(
         DualPageView.NEVER,
     )
 
+    /** What the toolbar button turns back on after switching to a single page. */
+    val dualPageViewBeforeSingle: Preference<DualPageView> = preferenceStore.getEnum(
+        "pref_dual_page_view_before_single",
+        DualPageView.WIDE,
+    )
+
+    val dualPageShift: Preference<Boolean> = preferenceStore.getBoolean("pref_dual_page_shift", false)
+
+    val dualPageDivider: Preference<Boolean> = preferenceStore.getBoolean("pref_dual_page_divider", false)
+
+    val dualPageShadow: Preference<Boolean> = preferenceStore.getBoolean("pref_dual_page_shadow", false)
+
     // endregion
 
     // region Color filter

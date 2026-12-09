@@ -689,6 +689,17 @@ class ReaderActivity : BaseActivity() {
         val verticalNavigatorHeight by readerPreferences.verticalNavigatorHeight.collectAsState()
         val autoScroll by readerPreferences.autoScroll.collectAsState()
 
+        val highQualityRenderer by preferences.highQualityRenderer.collectAsState()
+        val dualPageView by readerPreferences.dualPageView.collectAsState()
+        val dualPageShifted by readerPreferences.dualPageShift.collectAsState()
+        val windowSize = LocalWindowInfo.current.containerSize
+        val isWide = windowSize.width > windowSize.height
+        val showsDualPage = when (dualPageView) {
+            ReaderPreferences.DualPageView.NEVER -> false
+            ReaderPreferences.DualPageView.ALWAYS -> true
+            ReaderPreferences.DualPageView.WIDE -> isWide
+        }
+
         ReaderAppBars(
             visible = state.menuVisible,
 
@@ -748,6 +759,15 @@ class ReaderActivity : BaseActivity() {
                 val enabled = viewModel.toggleCropBorders()
                 menuToggleToast?.cancel()
                 menuToggleToast = toast(if (enabled) MR.strings.on else MR.strings.off)
+            },
+            showsDualPage = showsDualPage.takeIf { highQualityRenderer && isPagerType },
+            onClickDualPage = { settingsViewModel.toggleDualPageView(showsDualPage, isWide) },
+            dualPageShifted = dualPageShifted,
+            onClickDualPageShift = {
+                val shifted = !readerPreferences.dualPageShift.get()
+                readerPreferences.dualPageShift.set(shifted)
+                menuToggleToast?.cancel()
+                menuToggleToast = toast(if (shifted) MR.strings.on else MR.strings.off)
             },
             onClickSettings = viewModel::openSettingsDialog,
         )
